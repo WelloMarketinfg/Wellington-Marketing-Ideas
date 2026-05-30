@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketing Intelligence Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#f5f7fb;--card:#fff;--nav:#0f172a;--primary:#2563eb;--text:#0f172a;--muted:#64748b;
+}
+*{box-sizing:border-box;font-family:Inter,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text)}
+.sidebar{position:fixed;left:0;top:0;width:260px;height:100vh;background:var(--nav);color:#fff;padding:30px}
+.sidebar h2{margin-top:0}
+.sidebar a{display:block;color:#cbd5e1;text-decoration:none;padding:10px 0}
+.main{margin-left:260px;padding:30px}
+.hero{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;padding:35px;border-radius:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;margin:25px 0}
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 8px 25px rgba(0,0,0,.08)}
+.stat{font-size:32px;font-weight:700}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+input,textarea,select{width:100%;padding:12px;border:1px solid #dbe3ef;border-radius:10px}
+button{background:var(--primary);color:#fff;border:none;padding:12px 18px;border-radius:10px;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.entries{display:grid;gap:15px}
+.entry{background:#fff;padding:18px;border-radius:14px;box-shadow:0 4px 15px rgba(0,0,0,.05)}
+.badge{display:inline-block;background:#dbeafe;color:#1d4ed8;padding:6px 10px;border-radius:999px;font-size:12px}
+@media(max-width:900px){.sidebar{display:none}.main{margin-left:0}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="sidebar">
+<h2>Marketing Hub</h2>
+<a href="#">Dashboard</a>
+<a href="#">Content Ideas</a>
+<a href="#">Competitors</a>
+<a href="#">Influencers</a>
+<a href="#">Sponsors</a>
+<a href="#">Assets</a>
+</div>
+
+<div class="main">
+<div class="hero">
+<h1>Marketing Intelligence Hub</h1>
+<p>Centralised marketing research, campaigns, competitors, influencers and content inspiration.</p>
+</div>
+
+<div class="stats">
+<div class="card"><div>Total Entries</div><div class="stat" id="total">0</div></div>
+<div class="card"><div>Content Ideas</div><div class="stat" id="content">0</div></div>
+<div class="card"><div>Competitors</div><div class="stat" id="competitors">0</div></div>
+<div class="card"><div>Influencers</div><div class="stat" id="influencers">0</div></div>
+</div>
+
+<div class="grid">
+<div class="card">
+<h3>Submit Idea</h3>
+<form id="ideaForm">
+<input id="submittedBy" placeholder="Your name">
+<select id="category">
+<option>Content Idea</option>
+<option>Competitor Research</option>
+<option>Influencer</option>
+<option>Sponsorship Opportunity</option>
+<option>General Note</option>
+</select>
+<input id="title" placeholder="Title">
+<input id="link" placeholder="Link">
+<textarea id="notes" rows="5" placeholder="Notes"></textarea>
+<button type="submit">Submit Idea</button>
+</form>
+</div>
+
+<div class="card">
+<h3>Search</h3>
+<input id="search" placeholder="Search..." onkeyup="renderEntries()">
+</div>
+</div>
+
+<h3>Recent Team Contributions</h3>
+<div class="entries" id="entries"></div>
+</div>
+
+<script>
+const API_URL="https://script.google.com/macros/s/AKfycbxi-9eIIyOG8RZRRF7efSSa3SmGYvTKU0gfEtxnr7JQM7pcqHJXlYVPdQ2csPQVx6ATOQ/exec";
+let allEntries=[];
+
+async function loadEntries(){
+try{
+const res=await fetch(API_URL);
+allEntries=await res.json();
+updateStats();
+renderEntries();
+}catch(e){console.log(e)}
+}
+
+function updateStats(){
+document.getElementById('total').textContent=allEntries.length;
+document.getElementById('content').textContent=allEntries.filter(x=>x.Category==="Content Idea").length;
+document.getElementById('competitors').textContent=allEntries.filter(x=>x.Category==="Competitor Research").length;
+document.getElementById('influencers').textContent=allEntries.filter(x=>x.Category==="Influencer").length;
+}
+
+function renderEntries(){
+const q=(document.getElementById('search').value||'').toLowerCase();
+const c=document.getElementById('entries');
+c.innerHTML='';
+allEntries.filter(x=>JSON.stringify(x).toLowerCase().includes(q)).reverse().forEach(item=>{
+c.innerHTML+=`<div class="entry">
+<div class="badge">${item.Category||''}</div>
+<h4>${item.Title||''}</h4>
+<p>${item.Notes||''}</p>
+${item.Link?`<p><a href="${item.Link}" target="_blank">Open Resource</a></p>`:''}
+<small>${item["Submitted By"]||''}</small>
+</div>`;
+});
+}
+
+document.getElementById('ideaForm').addEventListener('submit',async(e)=>{
+e.preventDefault();
+const payload={
+submittedBy:submittedBy.value,
+category:category.value,
+title:title.value,
+link:link.value,
+notes:notes.value
+};
+await fetch(API_URL,{method:'POST',body:JSON.stringify(payload)});
+alert('Submitted');
+e.target.reset();
+setTimeout(loadEntries,1000);
+});
+
+loadEntries();
+</script>
+</body>
+</html>
